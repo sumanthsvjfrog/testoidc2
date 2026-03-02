@@ -1,0 +1,41 @@
+name: "Python-Demo"
+
+on: 
+  workflow_dispatch:
+  
+permissions:
+  actions: read # For detecting the Github Actions environment.
+  id-token: write # for creating OIDC tokens for signing.
+  packages: write # for uploading attestations.
+  security-events: write # Required for uploading code scanning
+  attestations: write
+  contents: write
+  
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      OIDC_PROVIDER: 'destgithub'
+      OIDC_AUDIENCE: 'frogoidc'
+      jpdMain: 'mainjpd'
+      JFCliVersion: '2.79.0'
+      MODULE_NAME: 'mybmllpypi'
+      MAINJF_URL: 'https://psblr.jfrog.io'
+      PYPI_REPO: 'bmll-pypi-demo-dev-virt'
+      BUILD_NAME: "pypi-build"
+      BUILD_NUMBER: "${{github.run_number}}"
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup JFrog CLI for SAAS main
+        uses: jfrog/setup-jfrog-cli@v4
+        id: setup-cli-main
+        env:  
+          JF_URL: https://psemea.jfrog.io
+        with:
+          oidc-provider-name: sumgithub
+
+      - name: Run JFrog CLI Ping
+        run: jf rt ping
